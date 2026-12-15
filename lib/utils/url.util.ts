@@ -129,8 +129,10 @@ export function resolveUrl(baseUrl: URL | undefined, path: string): URL {
         'Set one when registering the client, or pass an absolute URL.',
     );
   }
+  // An empty path is the base URL as written: its trailing slash, if any, may matter
+  if (!path) return new URL(baseUrl);
   const base = baseUrl.href.replace(/\/+$/, '');
-  return new URL(path ? `${base}/${path.replace(/^\/+/, '')}` : base);
+  return new URL(`${base}/${path.replace(/^\/+/, '')}`);
 }
 
 /**

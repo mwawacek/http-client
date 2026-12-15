@@ -165,6 +165,17 @@ describe('HttpClient', () => {
     expect(params.data.url).toBe('/items?q=a%20b&page=2');
   });
 
+  it('sends an empty URL to the base URL as written, trailing slash included', async () => {
+    const withSlash = new HttpClient({ baseUrl: `${server.url}/api/items/` });
+    const res = await withSlash.get<{ url: string }>('', {
+      query: { page: 2 },
+    });
+    expect(res.data.url).toBe('/api/items/?page=2');
+    const withoutSlash = new HttpClient({ baseUrl: `${server.url}/api/items` });
+    const plain = await withoutSlash.get<{ url: string }>('');
+    expect(plain.data.url).toBe('/api/items');
+  });
+
   it('serializes `json` bodies and parses JSON responses', async () => {
     const client = new HttpClient({ baseUrl: server.url });
     const res = await client.post<{
